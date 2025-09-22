@@ -1,0 +1,107 @@
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                           AUTOMATED PIPELINE V2 FLOW                            │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────┐
+│   START PIPELINE │
+└─────────┬───────┘
+          │
+          ▼
+┌─────────────────┐
+│  PARSE OPML FILE │ ◄─── Reads tech_news_starter_feeds.opml
+└─────────┬───────┘      (20+ RSS feeds: TechCrunch, The Verge, etc.)
+          │
+          ▼
+┌─────────────────┐
+│ FETCH ARTICLES  │ ◄─── Fetches 30 articles per feed (600+ total)
+└─────────┬───────┘      from all RSS feeds concurrently
+          │
+          ▼
+┌─────────────────┐
+│ FILTER TECH     │ ◄─── Removes non-tech articles using keyword filtering
+└─────────┬───────┘      (excludes politics, sports, entertainment, etc.)
+          │
+          ▼
+┌─────────────────┐
+│ CHECK USED      │ ◄─── Filters out previously used articles
+└─────────┬───────┘      (prevents repetition)
+          │
+          ▼
+┌─────────────────┐
+│ NO UNUSED?      │
+└─────────┬───────┘
+          │ YES
+          ▼
+┌─────────────────┐
+│ RETURN "NO NEW  │ ◄─── Shows: "No New Articles Available"
+│ ARTICLES"       │      "All articles have been used"
+└─────────────────┘
+          │
+          │ NO
+          ▼
+┌─────────────────┐
+│ STORY CLUSTERING│ ◄─── Groups articles by headline similarity (40% threshold)
+└─────────┬───────┘      Requires 2+ different RSS feeds per cluster
+          │
+          ▼
+┌─────────────────┐
+│ CLUSTERS FOUND? │
+└─────────┬───────┘
+          │ YES
+          ▼
+┌─────────────────┐
+│ SELECT BEST     │ ◄─── Scores by: (feed_count × 3) + article_count
+│ STORY CLUSTER   │      Prioritizes stories across multiple feeds
+└─────────┬───────┘
+          │
+          ▼
+┌─────────────────┐
+│ GENERATE TITLE  │ ◄─── LLM creates specific headline from cluster
+└─────────┬───────┘      (e.g., "Apple Unveils MacBook Air M5 Chip")
+          │
+          ▼
+┌─────────────────┐
+│ DRAFT ARTICLE   │ ◄─── LLM writes 200-word focused article
+└─────────┬───────┘      about ONLY the selected story
+          │
+          ▼
+┌─────────────────┐
+│ MARK AS USED    │ ◄─── Marks 3 articles from cluster as used
+└─────────┬───────┘
+          │
+          ▼
+┌─────────────────┐
+│ POST TO SLACK   │ ◄─── Posts to #tech-news-daily channel
+└─────────────────┘
+          │
+          │ NO (No clusters found)
+          ▼
+┌─────────────────┐
+│ TOPIC GROUPING  │ ◄─── Groups by 10 predefined topics
+└─────────┬───────┘      (AI/ML, Programming, Cloud, Security, etc.)
+          │
+          ▼
+┌─────────────────┐
+│ SELECT BEST     │ ◄─── Scores by feed diversity + article count
+│ TOPIC           │      Weighted random selection from top 3
+└─────────┬───────┘
+          │
+          ▼
+┌─────────────────┐
+│ GENERATE TITLE  │ ◄─── LLM creates specific headline
+└─────────┬───────┘
+          │
+          ▼
+┌─────────────────┐
+│ DRAFT ARTICLE   │ ◄─── LLM writes 200-word article
+└─────────┬───────┘
+          │
+          ▼
+┌─────────────────┐
+│ MARK AS USED    │ ◄─── Marks articles as used
+└─────────┬───────┘
+          │
+          ▼
+┌─────────────────┐
+│ POST TO SLACK   │ ◄─── Posts to #tech-news-daily channel
+└─────────────────┘
